@@ -1,0 +1,33 @@
+name: Site checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: node --check site.js
+      - run: npm ci --prefix tests --ignore-scripts --no-audit --no-fund
+      - name: Test desktop and phone layouts in Chrome
+        run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          npm test --prefix tests
