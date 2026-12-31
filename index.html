@@ -74,7 +74,7 @@
       <div class="quick">
         <button class="snippet" aria-label="Copy Homebrew command"><code>brew install mattenarle10/tap/woodbin</code><img alt="" width="18" src="assets/phosphor/copy.svg"></button>
         <div class="release">
-          <a href="https://github.com/mattenarle10/woodbin/releases/tag/v0.2.3">v0.2.3 preview</a>
+          <a href="https://github.com/mattenarle10/woodbin/releases/tag/v0.2.4">v0.2.4 preview</a>
           <span>macOS and Linux</span>
           <a href="https://github.com/mattenarle10/woodbin/blob/main/LICENSE">MIT license</a>
         </div>
@@ -92,7 +92,7 @@
         <button class="copy" aria-label="Copy command"><code></code><img alt="" width="21" src="assets/phosphor/copy.svg"></button>
         <div role="status"></div>
         <p id="requirement"></p>
-        <a href="https://github.com/mattenarle10/woodbin/releases/tag/v0.2.3">Download a binary</a>
+        <a href="https://github.com/mattenarle10/woodbin/releases/tag/v0.2.4">Download a binary</a>
       </dialog>
       <section id="ignored">
         <div>
@@ -120,10 +120,12 @@
         <dl>
           <dt><kbd>Space</kbd> Select</dt>
           <dd>Filter by name with <kbd>/</kbd>. Pick one worktree or press <kbd>a</kbd> to select all eligible matches.</dd>
+          <dt><kbd>i</kbd> Files</dt>
+          <dd>Highlight a worktree with ignored files. Press <kbd>i</kbd> to see up to 100 names, then <kbd>Esc</kbd> to return to your selection.</dd>
           <dt><kbd>M</kbd> Move</dt>
           <dd>Move the checkout to a nearby <code>.woodbin</code> directory with your edits and ignored files intact. Run <code>wb undo</code> to restore the folder.</dd>
           <dt><kbd>D</kbd> Delete</dt>
-          <dd>Permanently remove the folder and keep its branch. You can’t delete a worktree if it has local edits or ignored files. Its tip must also belong to the base branch.</dd>
+          <dd>If you see <strong>Move 4</strong> and <strong>Delete 2</strong>, you can move all four worktrees or delete two. Review the paths first. Delete removes folders permanently and keeps their branches. Edits and ignored files block deletion.</dd>
         </dl>
         <a href="#install" aria-haspopup="dialog">Install Woodbin</a>
       </section>
@@ -131,7 +133,7 @@
         <h2>Before you delete</h2>
         <details>
           <summary>Can I skip build folders when I delete a worktree?</summary>
-          <p>Even one ignored file in a build folder blocks Delete. You’ll see a warning before a move. For filenames, choose Files in the <a href="#ignored">Git example</a> and run the command at the worktree root.</p>
+          <p>You can’t skip build folders. Even one ignored file blocks Delete. Press <kbd>i</kbd> to see the first 100 names. For the full list, run the Files command from the <a href="#ignored">Git example</a> at the worktree root.</p>
         </details>
         <details>
           <summary>Does moving a worktree free up space?</summary>
@@ -144,8 +146,7 @@
         <details>
           <summary>Why does a merged PR still show up as unmerged?</summary>
           <p>
-            A squash merge gives your changes a different commit ID. The
-            original tip may still be missing from the base branch. You can check the original commit ID to confirm.
+            After a squash merge, the files can match even if the base branch lacks the original commit. That’s what <strong>Not in base</strong> means. You can only delete the worktree if the base contains that commit.
           </p>
           <p>
             You can review worktrees offline. Run

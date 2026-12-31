@@ -133,3 +133,16 @@ async function copyCommand(event) {
   resetTimer = setTimeout(resetCopy, 1800);
 }
 for (const button of document.querySelectorAll(".copy, .snippet")) button.onclick = copyCommand;
+
+// Keep the static download links usable offline and during GitHub outages.
+if (location.protocol !== "file:") {
+  fetch("/api/release")
+    .then(response => response.ok ? response.json() : null)
+    .then(release => {
+      if (!/^v\d+\.\d+\.\d+$/.test(release?.tag)) return;
+      const link = find(".release a");
+      link.href = find("dialog a").href = "https://github.com/mattenarle10/woodbin/releases/tag/" + release.tag;
+      link.textContent = release.tag + (release.preview ? " preview" : "");
+    })
+    .catch(() => {});
+}

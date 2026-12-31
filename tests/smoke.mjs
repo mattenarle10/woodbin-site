@@ -2,7 +2,21 @@ import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { once } from "node:events";
 import sirv from "sirv";
+import { published, complete } from "../release.js";
 import { chromium } from "playwright-core";
+
+function fixture(tag) {
+  const assets = ["source", "aarch64-apple-darwin", "x86_64-apple-darwin", "x86_64-unknown-linux-gnu"]
+    .flatMap(platform => ["", ".sha256"].map(suffix => ({
+      name: `woodbin-${tag.slice(1)}-${platform}.tar.gz${suffix}`, state: "uploaded", size: 1,
+    })));
+  return { tag_name: tag, prerelease: true, draft: false, published_at: "2026-12-31", assets };
+}
+
+assert.equal(published([
+  fixture("v0.2.9"), fixture("v0.2.10"), { ...fixture("v1.0.0"), draft: true },
+  { ...fixture("v0.3.0"), assets: [] }, fixture("v0.4.0/invalid"),
+]).find(complete).tag_name, "v0.2.10");
 
 async function checkShareImage(page) {
   const meta = name => page.locator(`meta[property="${name}"], meta[name="${name}"]`).getAttribute("content");
@@ -48,9 +62,20 @@ try {
     page.on("response", response => {
       if (response.status() >= 400) errors.push(response.url());
     });
+    const update = width === 320 ? null : { tag: "v1.2.3", preview: reduced };
+    await page.route("**/api/release", route => update ? route.fulfill({ json: update }) : route.abort());
     await page.goto(url);
     await page.evaluate(() => document.fonts.ready);
     await checkShareImage(page);
+    const preview = page.locator(".release a").first();
+    if (update) await page.waitForFunction(tag => document.querySelector(".release a").textContent.startsWith(tag), update.tag);
+    const version = (await preview.innerText()).split(" ")[0];
+    if (update) assert.equal(await preview.innerText(), update.tag + (reduced ? " preview" : ""));
+    assert.match(version, /^v\d+\.\d+\.\d+$/);
+    const release = "https://github.com/mattenarle10/woodbin/releases/tag/" + version;
+    assert.equal(await preview.getAttribute("href"), release);
+    assert.equal(await page.locator("dialog a").getAttribute("href"), release);
+    assert((await page.locator("#guide dt kbd").allTextContents()).includes("i"));
     assert(await page.locator("header .brand img").evaluate(img => img.naturalWidth > 0));
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     if (reduced) assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
