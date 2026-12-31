@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Woodbin • Clean up your Git worktrees</title>
+    <meta
+      name="description"
+      content="Find large Git worktrees, move checkouts with their edits intact, and delete merged branches. An open-source terminal picker for macOS and Linux."
+    />
+    <meta name="theme-color" content="#f8f9f8" />
+    <meta property="og:title" content="Woodbin • Clean up your Git worktrees" />
+    <meta
+      property="og:description"
+      content="Watch wb move a checkout and restore its ignored files in 16 seconds."
+    />
+    <meta
+      property="og:image"
+      content="https://raw.githubusercontent.com/mattenarle10/woodbin/main/docs/media/woodbin.gif"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="assets/phosphor/git-fork-bold.svg" />
+    <link
+      rel="preload"
+      href="assets/inter-tight.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="site.js"></script>
+  </head>
+  <body id="top">
+    <header>
+      <a class="brand" href="#top"><img alt="" width="36" src="assets/phosphor/git-fork-bold.svg">Woodbin</a>
+      <nav aria-label="Primary">
+        <a href="#guide">Guide</a>
+        <a href="https://github.com/mattenarle10/woodbin">GitHub <img alt="" width="14" src="assets/phosphor/arrow-up-right-bold.svg"></a>
+        <button id="open" aria-haspopup="dialog"><img alt="" width="18" src="assets/phosphor/download-simple-bold.svg">Install</button>
+      </nav>
+    </header>
+    <main>
+      <h1>Clean up your Git&nbsp;worktrees.</h1>
+      <p class="lead">Check for edits and ignored files before you remove a checkout.</p>
+      <figure>
+        <div class="film">
+          <video controls muted playsinline preload="metadata" poster="assets/01-picker.png" src="assets/woodbin.mp4"
+            aria-label="Move and restore a Git worktree in Woodbin" aria-describedby="chapters"></video>
+          <button id="play" hidden><img alt="" width="14" src="assets/phosphor/play-fill.svg">Play demo · 16s</button>
+        </div>
+        <figcaption id="chapters">
+          <button data-time="0" aria-current="step">
+            <b>Pick a worktree</b><time datetime="PT0S">0:00</time>
+            <span>Select the first row. You can’t delete this checkout while it has an ignored file.</span>
+          </button>
+          <button data-time="3.3">
+            <b>Move it aside</b><time datetime="PT3S">0:03</time>
+            <span>Use <kbd>M</kbd> to keep the ignored note with the folder.</span>
+          </button>
+          <button data-time="8">
+            <b>Bring it back</b><time datetime="PT8S">0:08</time>
+            <span>Run <code>wb undo</code> and read the note in the restored checkout.</span>
+          </button>
+        </figcaption>
+      </figure>
+      <div class="release">
+        <a href="https://github.com/mattenarle10/woodbin/releases/tag/v0.2.3">v0.2.3 preview</a>
+        <span>macOS and Linux</span>
+        <a href="https://github.com/mattenarle10/woodbin/blob/main/LICENSE">MIT license</a>
+      </div>
+      <dialog closedby="any" aria-labelledby="install-title">
+        <form method="dialog"><button aria-label="Close"><img alt="" width="20" src="assets/phosphor/x.svg"></button></form>
+        <h2 id="install-title">Install Woodbin</h2>
+        <div id="methods">
+          <button aria-pressed="true">Homebrew</button>
+          <button aria-pressed="false">npx</button>
+          <button aria-pressed="false">Cargo</button>
+          <button aria-pressed="false">Skills</button>
+        </div>
+        <button class="copy" aria-label="Copy command"><code></code><img alt="" width="21" src="assets/phosphor/copy.svg"></button>
+        <div role="status"></div>
+        <p id="requirement"></p>
+        <a href="https://github.com/mattenarle10/woodbin/releases/tag/v0.2.3">Download a binary</a>
+      </dialog>
+      <section id="guide">
+        <h2>Your first cleanup</h2>
+        <p>Run <code>wb</code> inside a repository. To review several at once, run <code>wb ~/projects</code>.</p>
+        <dl>
+          <dt><kbd>Space</kbd> Select</dt>
+          <dd>Filter by name with <kbd>/</kbd>. Pick one worktree or press <kbd>a</kbd> to select all eligible matches.</dd>
+          <dt><kbd>M</kbd> Move</dt>
+          <dd>Move the checkout to a nearby <code>.woodbin</code> directory with your edits and ignored files intact. Run <code>wb undo</code> to restore the folder.</dd>
+          <dt><kbd>D</kbd> Delete</dt>
+          <dd>Permanently remove the folder and keep its branch. You can’t delete a worktree if it has local edits or ignored files. Its tip must also belong to the base branch.</dd>
+        </dl>
+        <a href="https://github.com/mattenarle10/woodbin/blob/main/docs/DEMO.md">Try the demo in a temporary repo</a>
+      </section>
+      <section id="faq">
+        <h2>Before you delete</h2>
+        <details>
+          <summary>Does moving a worktree free up space?</summary>
+          <p>
+            No, you still have the files on disk. Run <code>wb analyze</code> to
+            find the largest checkouts. Review the full paths before you confirm
+            a deletion.
+          </p>
+        </details>
+        <details>
+          <summary>Why does a merged PR still show up as unmerged?</summary>
+          <p>
+            A squash merge gives your changes a different commit ID. The
+            original tip may still be missing from the base branch. You can check the original commit ID to confirm.
+          </p>
+          <p>
+            You can review worktrees offline. Run
+            <code>wb --github</code> for a read-only check. A matching merged PR
+            can qualify the worktree for a move.
+          </p>
+        </details>
+        <details>
+          <summary>Can I get a deleted branch back?</summary>
+          <p>
+            On the Branches tab, Woodbin verifies a backup before deleting
+            a local branch. Run <code>wb undo</code> to restore the branch. Undo can’t
+            recover a permanently deleted worktree folder.
+            <a
+              href="https://github.com/mattenarle10/woodbin/blob/main/docs/RECOVERY.md"
+              >Read the recovery guide</a
+            >
+          </p>
+        </details>
+        <details>
+          <summary>What do I need to run Woodbin?</summary>
+          <p>
+            On macOS or Linux you need <code>lsof</code> and Git with support
+            for <code>--no-lazy-fetch</code>. Cargo and npx also need Rust 1.95
+            or newer. With npx, you build Woodbin from source on the first run.
+          </p>
+        </details>
+        <details>
+          <summary>How do I use Codex or Claude Code?</summary>
+          <p>
+            After installing Woodbin, run <code>wb skills install</code>. Type
+            <code>$woodbin</code> in Codex or <code>/woodbin</code> in Claude
+            Code to start a review. You choose what to remove in the terminal.
+          </p>
+        </details>
+      </section>
+    </main>
+    <footer>
+      <a href="#top">Woodbin</a>
+      <a href="https://github.com/mattenarle10/woodbin#readme">Docs</a>
+      <a href="https://github.com/mattenarle10/woodbin/issues">Issues</a>
+      <a href="#top">Back to top</a>
+    </footer>
+  </body>
+</html>
