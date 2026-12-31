@@ -1,8 +1,18 @@
 import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { once } from "node:events";
+import sirv from "sirv";
 import { chromium } from "playwright-core";
 
 const browser = await chromium.launch({ channel: "chrome" });
+const server = createServer(sirv("..", { dev: true })).listen(0, "127.0.0.1");
 try {
+  await once(server, "listening");
+  const url = "http://127.0.0.1:" + server.address().port;
+  const probe = await fetch(url + "/assets/woodbin.mp4", { headers: { Range: "bytes=0-511" } });
+  assert.equal(probe.status, 206, "Video seeking needs range requests");
+  await probe.arrayBuffer();
+
   for (const width of [320, 390, 1440]) {
     const reduced = width === 390;
     const page = await browser.newPage({
@@ -16,7 +26,7 @@ try {
     page.on("response", response => {
       if (response.status() >= 400) errors.push(response.url());
     });
-    await page.goto("http://127.0.0.1:8080/");
+    await page.goto(url);
     await page.evaluate(() => document.fonts.ready);
     assert(await page.locator(".brand img").evaluate(img => img.naturalWidth > 0));
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -40,12 +50,13 @@ try {
     await page.waitForFunction(() => document.querySelector("video").currentTime > 0);
     await page.click('[data-time="8"]');
     await page.waitForSelector('[data-time="8"][aria-current="step"]');
-    await page.click("summary");
+    await page.locator("summary").first().click();
     await page.waitForSelector("details[open] p");
     assert.deepEqual(errors, []);
     console.log(width + "px passed", reduced ? "with reduced motion" : "");
     await page.close();
   }
 } finally {
+  server.close();
   await browser.close();
 }

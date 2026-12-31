@@ -26,8 +26,4 @@ jobs:
       - run: node --check site.js
       - run: npm ci --prefix tests --ignore-scripts --no-audit --no-fund
       - name: Test desktop and phone layouts in Chrome
-        run: |
-          python3 -m http.server 8080 --bind 127.0.0.1 &
-          server=$!
-          trap 'kill "$server"' EXIT
-          npm test --prefix tests
+        run: npm test --prefix tests
