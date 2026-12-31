@@ -39,10 +39,34 @@ if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
   document.querySelectorAll("section h2, dl, details").forEach(item => reveal.observe(item));
 }
 
+const example = find(".shell code");
+const output = find(".shell samp");
+const explanation = find("#explain");
+const samples = [
+  ["git status --short", "", "The checkout looks clean. The note is still on disk."],
+  ["git status --porcelain --ignored=matching", "!! cache/", "The two exclamation marks mean Git ignores this folder."],
+  [example.textContent, output.textContent, explanation.textContent],
+];
+const choices = [...document.querySelectorAll(".example button[aria-pressed]")];
+choices.forEach((choice, index) => {
+  choice.onclick = () => {
+    resetCopy();
+    for (const button of choices) button.setAttribute("aria-pressed", button === choice);
+    const [line, result, note] = samples[index];
+    example.replaceChildren(...line.split(" ").flatMap((word, i) => {
+      const part = document.createElement("span");
+      part.textContent = word;
+      return i ? [" ", part] : [part];
+    }));
+    output.textContent = result;
+    explanation.textContent = note;
+  };
+});
+
 const commands = {
   Homebrew: [
-    "brew install mattenarle10/tap/woodbin",
-    "After installation, run wb in a Git repository.",
+    find(".quick code").textContent,
+    "Run wb scan in a Git repository for a read-only report.",
   ],
   npx: [
     "npx github:mattenarle10/woodbin",
@@ -50,7 +74,7 @@ const commands = {
   ],
   Cargo: [
     "cargo install --locked --git https://github.com/mattenarle10/woodbin.git woodbin",
-    "Use Rust 1.95 or newer. After installation, run wb in a Git repository.",
+    "Use Rust 1.95 or newer. After installation, try wb scan in a Git repository.",
   ],
   Skills: [
     "wb skills install",
@@ -60,14 +84,13 @@ const commands = {
 
 const dialog = find("dialog");
 const command = find(".copy code");
-const statusText = find('[role="status"]');
 const methods = [...find("#methods").children];
 
 let resetTimer;
 function resetCopy() {
   clearTimeout(resetTimer);
-  statusText.textContent = "";
-  find(".copy").classList.remove("copied");
+  for (const status of document.querySelectorAll('[role="status"]')) status.textContent = "";
+  find(".copied")?.classList.remove("copied");
 }
 find("#open").onclick = () => dialog.showModal();
 dialog.onclose = () => {
@@ -83,6 +106,7 @@ for (const method of methods) {
     resetCopy();
   };
 }
+find('.example [aria-pressed="true"]').click();
 methods[0].click();
 
 function openInstallLink() {
@@ -91,17 +115,21 @@ function openInstallLink() {
 window.addEventListener("hashchange", openInstallLink);
 openInstallLink();
 
-find(".copy").onclick = async () => {
-  const text = command.textContent;
+async function copyCommand(event) {
+  const button = event.currentTarget;
+  const code = button.querySelector("code");
+  const text = code.textContent;
+  const status = button.closest("dialog") ? find("dialog [role=status]") : find("#feedback");
   resetCopy();
   try {
     await navigator.clipboard.writeText(text);
-    if (command.textContent !== text || !dialog.open) return;
-    find(".copy").classList.add("copied");
-    resetTimer = setTimeout(resetCopy, 1800);
-    statusText.textContent = "Copied!";
+    if (code.textContent !== text || dialog.open !== dialog.contains(button)) return;
+    button.classList.add("copied");
+    status.textContent = "Copied!";
   } catch {
-    window.getSelection().selectAllChildren(command);
-    statusText.textContent = "Selected. Use your copy shortcut.";
+    window.getSelection().selectAllChildren(code);
+    status.textContent = "Selected. Use your copy shortcut.";
   }
-};
+  resetTimer = setTimeout(resetCopy, 1800);
+}
+for (const button of document.querySelectorAll(".copy, .snippet")) button.onclick = copyCommand;

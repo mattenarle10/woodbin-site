@@ -1,6 +1,6 @@
 # Woodbin website
 
-[Live demo](https://woodbin-site.vercel.app/) · [Install](https://woodbin-site.vercel.app/#install) · [CLI source](https://github.com/mattenarle10/woodbin) · [CI](https://github.com/mattenarle10/woodbin-site/actions/workflows/check.yml)
+[Live demo](https://woodbin-site.vercel.app/) · [Git example](https://woodbin-site.vercel.app/#ignored) · [Install](https://woodbin-site.vercel.app/#install) · [CLI source](https://github.com/mattenarle10/woodbin) · [CI](https://github.com/mattenarle10/woodbin-site/actions/workflows/check.yml)
 
 Open `index.html` in your browser. You can preview the site without installing dependencies. The demo, poster, icon, and fonts live in `assets/`. The poster doubles as the link preview. If you replace it, update the image dimensions and alt text in `index.html`.
 
@@ -9,7 +9,7 @@ Open `index.html` in your browser. You can preview the site without installing d
 1. Check the release links and install commands against the [CLI README](https://github.com/mattenarle10/woodbin#install).
 2. Follow the [recording walkthrough](https://github.com/mattenarle10/woodbin/blob/main/docs/DEMO.md) if you replace the terminal capture. Remove the terminal border and check the chapter times in `index.html` before you publish the clip.
 3. Run the Chrome checks below. Open `#install` directly and press Escape. Refresh the page and check that the dialog stays closed.
-4. Check the FAQ against the [disposable worktree example](https://github.com/mattenarle10/woodbin/blob/main/docs/DEMO.md#2-check-the-decisions). The Git command should print `cache/note.txt`.
+4. Compare the three outputs at `#ignored` with the [disposable worktree example](https://github.com/mattenarle10/woodbin/blob/main/docs/DEMO.md#2-check-the-decisions). Status should be empty, Folders should show `!! cache/`, and Files should show `cache/note.txt`. The site displays recorded results. It never reads visitors’ files.
 
 ## Checks and deployment
 
