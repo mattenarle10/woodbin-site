@@ -4,8 +4,30 @@ import { once } from "node:events";
 import sirv from "sirv";
 import { chromium } from "playwright-core";
 
+async function checkShareImage(page) {
+  const meta = name => page.locator(`meta[property="${name}"], meta[name="${name}"]`).getAttribute("content");
+  const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
+  assert.equal(await meta("og:url"), canonical);
+  const poster = await page.locator("video").getAttribute("poster");
+  const image = new URL(poster, canonical);
+  assert.equal(image.origin, new URL(canonical).origin);
+  assert.equal(image.protocol, "https:");
+  assert.equal(await meta("og:image"), image.href);
+  assert.equal(await meta("twitter:image"), image.href);
+  assert.ok((await meta("og:image:alt")).trim());
+  assert.equal(await meta("twitter:image:alt"), await meta("og:image:alt"));
+
+  const size = await page.evaluate(async () => {
+    const img = new Image();
+    img.src = document.querySelector("video").poster;
+    await img.decode();
+    return [img.naturalWidth, img.naturalHeight];
+  });
+  assert.deepEqual(size, [Number(await meta("og:image:width")), Number(await meta("og:image:height"))]);
+}
+
 const browser = await chromium.launch({ channel: "chrome" });
-const server = createServer(sirv("..", { dev: true })).listen(0, "127.0.0.1");
+const server = createServer(sirv("../public", { dev: true })).listen(0, "127.0.0.1");
 try {
   await once(server, "listening");
   const url = "http://127.0.0.1:" + server.address().port;
@@ -28,10 +50,17 @@ try {
     });
     await page.goto(url);
     await page.evaluate(() => document.fonts.ready);
+    await checkShareImage(page);
     assert(await page.locator(".brand img").evaluate(img => img.naturalWidth > 0));
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     if (reduced) assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
 
+    await page.goto(url + "/?ref=demo#install");
+    await page.waitForSelector("dialog[open]");
+    await page.keyboard.press("Escape");
+    await page.waitForURL(url + "/?ref=demo");
+    await page.reload();
+    assert.equal(await page.locator("dialog").isVisible(), false);
     await page.click("#open");
     for (const [tool, expected] of Object.entries({
       Homebrew: "brew install mattenarle10/tap/woodbin",

@@ -1,8 +1,8 @@
 # Woodbin website
 
-[Live demo](https://woodbin-site.vercel.app/) · [CLI source](https://github.com/mattenarle10/woodbin) · [CI](https://github.com/mattenarle10/woodbin-site/actions/workflows/check.yml)
+[Live demo](https://woodbin-site.vercel.app/) · [Install](https://woodbin-site.vercel.app/#install) · [CLI source](https://github.com/mattenarle10/woodbin) · [CI](https://github.com/mattenarle10/woodbin-site/actions/workflows/check.yml)
 
-Open `index.html` in your browser. You can preview the site without installing dependencies. The demo, poster, icon, and fonts live in `assets/`.
+Open `index.html` in your browser. You can preview the site without installing dependencies. The demo, poster, icon, and fonts live in `assets/`. The poster doubles as the link preview. If you replace it, update the image dimensions and alt text in `index.html`.
 
 ## Update the page
 
@@ -12,12 +12,12 @@ Open `index.html` in your browser. You can preview the site without installing d
 
 ## Checks and deployment
 
-Vercel publishes `main` and creates a preview for each pull request. The build checks JavaScript syntax and copies the static files to `public/`. Review the Chrome tests in GitHub Actions before you merge. When you push directly to `main`, you skip that review.
+Vercel publishes `main` and creates a preview for each pull request. Run `sh build.sh` to check JavaScript syntax and copy the site to `public/`. Chrome tests that same directory. Review the Chrome tests in GitHub Actions before you merge. When you push directly to `main`, you skip that review.
 
 To run the tests locally, use Node 24 and Google Chrome.
 
 1. Run `npm ci --prefix tests --ignore-scripts`.
-2. Run `npm test --prefix tests` to start a temporary server and check the website at three screen widths.
+2. Run `npm test --prefix tests` to check the link preview and test the built site at three screen widths.
 
 ## License
 
