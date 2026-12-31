@@ -1,6 +1,7 @@
 {
   "private": true,
   "scripts": {
+    "pretest": "cd .. && sh build.sh",
     "test": "node smoke.mjs"
   },
   "devDependencies": {

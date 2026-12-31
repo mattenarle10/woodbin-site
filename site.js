@@ -70,7 +70,10 @@ function resetCopy() {
   find(".copy").classList.remove("copied");
 }
 find("#open").onclick = () => dialog.showModal();
-dialog.onclose = resetCopy;
+dialog.onclose = () => {
+  resetCopy();
+  if (location.hash === "#install") history.replaceState(null, "", location.pathname + location.search);
+};
 for (const method of methods) {
   method.onclick = () => {
     for (const button of methods) button.setAttribute("aria-pressed", button === method);
@@ -81,6 +84,12 @@ for (const method of methods) {
   };
 }
 methods[0].click();
+
+function openInstallLink() {
+  if (location.hash === "#install" && !dialog.open) dialog.showModal();
+}
+window.addEventListener("hashchange", openInstallLink);
+openInstallLink();
 
 find(".copy").onclick = async () => {
   const text = command.textContent;

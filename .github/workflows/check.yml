@@ -23,7 +23,6 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 24
-      - run: node --check site.js
       - run: npm ci --prefix tests --ignore-scripts --no-audit --no-fund
       - name: Test desktop and phone layouts in Chrome
         run: npm test --prefix tests
