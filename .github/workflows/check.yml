@@ -4,12 +4,14 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: "17 1 * * *"
 
 permissions:
   contents: read
 
 concurrency:
-  group: site-${{ github.ref }}
+  group: site-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -25,4 +27,8 @@ jobs:
           node-version: 24
       - run: npm ci --prefix tests --ignore-scripts --no-audit --no-fund
       - name: Test desktop and phone layouts in Chrome
+        if: github.event_name != 'schedule'
         run: npm test --prefix tests
+      - name: Check the live release and Homebrew tap
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: node tests/live.mjs

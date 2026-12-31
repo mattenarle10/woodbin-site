@@ -11,6 +11,12 @@ Open `index.html` in your browser. You can preview the site without installing d
 3. Run the Chrome checks below. Open `#install` directly and press Escape. Refresh the page and check that the dialog stays closed.
 4. Compare the three outputs at `#ignored` with the [disposable worktree example](https://github.com/mattenarle10/woodbin/blob/main/docs/DEMO.md#2-check-the-decisions). Status should be empty, Folders should show `!! cache/`, and Files should show `cache/note.txt`. The site displays recorded results. It never reads visitors’ files.
 
+## Release links
+
+You can publish a preview or a stable release without editing the site. Include all four archives and their checksums on [GitHub](https://github.com/mattenarle10/woodbin/releases). Visitors get the highest complete version from the 20 most recent releases. Vercel caches `/api/release` for 15 minutes. If GitHub is unavailable, visitors can use the static links in `index.html`.
+
+We check the latest release, both live download links, and the Homebrew formula daily at 09:17 Manila time. For an earlier check, open [Site checks](https://github.com/mattenarle10/woodbin-site/actions/workflows/check.yml) and choose **Run workflow**.
+
 ## Checks and deployment
 
 Vercel publishes `main` and creates a preview for each pull request. Run `sh build.sh` to check JavaScript syntax and copy the site to `public/`. Chrome tests that same directory. Review the Chrome tests in GitHub Actions before you merge. When you push directly to `main`, you skip that review.
