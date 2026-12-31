@@ -18,8 +18,9 @@ try {
   assert.deepEqual(await (await metadata).json(), { tag, preview: published.prerelease });
   const url = "https://github.com/mattenarle10/woodbin/releases/tag/" + tag;
   await page.locator(`dialog[open] a[href="${url}"]`).waitFor({ timeout: 5000 });
-  assert.equal(await page.locator(".release a").getAttribute("href"), url);
-  assert.equal(await page.locator(".release a").textContent(), tag + (published.prerelease ? " preview" : ""));
+  const link = page.locator('.release a[href*="/releases/tag/"]');
+  assert.equal(await link.getAttribute("href"), url);
+  assert.equal(await link.textContent(), tag + (published.prerelease ? " preview" : ""));
   console.log(tag, "verified on GitHub, the live site and Homebrew");
 } finally {
   await browser.close();
