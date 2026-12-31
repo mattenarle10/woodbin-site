@@ -16,7 +16,7 @@
     <meta property="og:title" content="Woodbin • Clean up your Git worktrees" />
     <meta
       property="og:description"
-      content="Watch the 16-second demo to see how to move a worktree and get its ignored files back with wb undo."
+      content="A clean git status can hide a local file. See how to find it, move the worktree, and bring it back with wb undo."
     />
     <meta property="og:image" content="https://woodbin-site.vercel.app/assets/01-picker.png" />
     <meta property="og:image:type" content="image/png" />
@@ -41,6 +41,7 @@
     <header>
       <a class="brand" href="#top"><span><img alt="" width="30" height="30" src="assets/phosphor/git-fork-fill.svg"></span>Woodbin</a>
       <nav aria-label="Primary">
+        <a href="#ignored">Git example</a>
         <a href="#guide">Guide</a>
         <a href="https://github.com/mattenarle10/woodbin">GitHub <img alt="" width="14" src="assets/phosphor/arrow-up-right-bold.svg"></a>
         <button id="open" aria-haspopup="dialog"><img alt="" width="18" src="assets/phosphor/download-simple-bold.svg">Install</button>
@@ -48,7 +49,7 @@
     </header>
     <main>
       <h1>Clean up your Git&nbsp;worktrees.</h1>
-      <p class="lead">Check for edits and ignored files before you remove a checkout.</p>
+      <p class="lead">Move old checkouts with your edits intact. Bring them back with <code>wb undo</code>.</p>
       <figure>
         <div class="film">
           <video controls muted playsinline preload="metadata" poster="assets/01-picker.png" src="assets/woodbin.mp4"
@@ -58,7 +59,7 @@
         <figcaption id="chapters">
           <button data-time="0" aria-current="step">
             <b>Pick a worktree</b><time datetime="PT0S">0:00</time>
-            <span>Select the first row. You can’t delete this checkout while it has an ignored file.</span>
+            <span>The first checkout has an ignored file. You can move it, but you can’t delete it.</span>
           </button>
           <button data-time="3.3">
             <b>Move it aside</b><time datetime="PT3S">0:03</time>
@@ -70,11 +71,15 @@
           </button>
         </figcaption>
       </figure>
-      <div class="release">
-        <a href="https://github.com/mattenarle10/woodbin/releases/tag/v0.2.3">v0.2.3 preview</a>
-        <span>macOS and Linux</span>
-        <a href="https://github.com/mattenarle10/woodbin/blob/main/LICENSE">MIT license</a>
+      <div class="quick">
+        <button class="snippet" aria-label="Copy Homebrew command"><code>brew install mattenarle10/tap/woodbin</code><img alt="" width="18" src="assets/phosphor/copy.svg"></button>
+        <div class="release">
+          <a href="https://github.com/mattenarle10/woodbin/releases/tag/v0.2.3">v0.2.3 preview</a>
+          <span>macOS and Linux</span>
+          <a href="https://github.com/mattenarle10/woodbin/blob/main/LICENSE">MIT license</a>
+        </div>
       </div>
+      <div id="feedback" role="status"></div>
       <dialog closedby="any" aria-labelledby="install-title">
         <form method="dialog"><button aria-label="Close"><img alt="" width="20" src="assets/phosphor/x.svg"></button></form>
         <h2 id="install-title">Install Woodbin</h2>
@@ -89,9 +94,29 @@
         <p id="requirement"></p>
         <a href="https://github.com/mattenarle10/woodbin/releases/tag/v0.2.3">Download a binary</a>
       </dialog>
+      <section id="ignored">
+        <div>
+          <a class="brand" href="#top"><span><img alt="" width="20" src="assets/phosphor/git-fork-fill.svg"></span>Woodbin</a>
+          <h2>What did Git leave out?</h2>
+          <p>We put a note in <code>cache/</code>, a folder Git ignores. Compare three commands from the same worktree.</p>
+          <a href="https://github.com/mattenarle10/woodbin/blob/main/docs/DEMO.md#1-make-a-disposable-project">Try it in a temporary repo <img alt="" width="15" src="assets/phosphor/arrow-up-right-bold.svg"></a>
+        </div>
+        <div class="example">
+          <div role="group" aria-label="Compare Git output">
+            <button aria-pressed="false">Status</button>
+            <button aria-pressed="false">Folders</button>
+            <button aria-pressed="true">Files</button>
+          </div>
+          <div class="shell" aria-live="polite" aria-atomic="true">
+            <button class="snippet" aria-label="Copy Git command"><code>git ls-files --others --ignored --exclude-standard</code><img alt="" width="19" src="assets/phosphor/copy.svg"></button>
+            <samp>cache/note.txt</samp>
+          </div>
+          <p id="explain">You can move the whole checkout and keep the note. Delete stays off.</p>
+        </div>
+      </section>
       <section id="guide">
         <h2>Your first cleanup</h2>
-        <p>Run <code>wb</code> inside a repository. To review several at once, run <code>wb ~/projects</code>.</p>
+        <p>Start with <code>wb scan</code> inside a repo for a read-only report. Run <code>wb</code> to pick worktrees or <code>wb ~/projects</code> to review several repos.</p>
         <dl>
           <dt><kbd>Space</kbd> Select</dt>
           <dd>Filter by name with <kbd>/</kbd>. Pick one worktree or press <kbd>a</kbd> to select all eligible matches.</dd>
@@ -100,15 +125,13 @@
           <dt><kbd>D</kbd> Delete</dt>
           <dd>Permanently remove the folder and keep its branch. You can’t delete a worktree if it has local edits or ignored files. Its tip must also belong to the base branch.</dd>
         </dl>
-        <a href="https://github.com/mattenarle10/woodbin/blob/main/docs/DEMO.md">Try the demo in a temporary repo</a>
+        <a href="#install" aria-haspopup="dialog">Install Woodbin</a>
       </section>
       <section id="faq">
         <h2>Before you delete</h2>
         <details>
-          <summary>Which files did Git ignore?</summary>
-          <p>You’ll see a warning before a move. For filenames, run this command at the worktree root.</p>
-          <p><code>git ls-files --others --ignored --exclude-standard</code></p>
-          <p>In the demo you’ll see <code>cache/note.txt</code>. Even one ignored file blocks Delete, including files in build folders.</p>
+          <summary>Can I skip build folders when I delete a worktree?</summary>
+          <p>Even one ignored file in a build folder blocks Delete. You’ll see a warning before a move. For filenames, choose Files in the <a href="#ignored">Git example</a> and run the command at the worktree root.</p>
         </details>
         <details>
           <summary>Does moving a worktree free up space?</summary>

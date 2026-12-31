@@ -51,7 +51,7 @@ try {
     await page.goto(url);
     await page.evaluate(() => document.fonts.ready);
     await checkShareImage(page);
-    assert(await page.locator(".brand img").evaluate(img => img.naturalWidth > 0));
+    assert(await page.locator("header .brand img").evaluate(img => img.naturalWidth > 0));
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     if (reduced) assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
 
@@ -74,6 +74,25 @@ try {
       await page.waitForSelector(".copied");
       assert.equal(await page.evaluate(() => navigator.clipboard.readText()), expected);
     }
+    await page.keyboard.press("Escape");
+    await page.click(".quick .snippet");
+    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), "brew install mattenarle10/tap/woodbin");
+    await page.goto(url + "/#ignored");
+    for (const [name, line, result] of [
+      ["Status", "git status --short", ""],
+      ["Folders", "git status --porcelain --ignored=matching", "!! cache/"],
+      ["Files", "git ls-files --others --ignored --exclude-standard", "cache/note.txt"],
+    ]) {
+      await page.getByRole("button", { name, exact: true }).click();
+      assert.equal(await page.locator(".example [aria-pressed=true]").innerText(), name);
+      assert.equal(await page.locator("samp").textContent(), result);
+      await page.click(".shell .snippet");
+      await page.waitForSelector(".shell .copied");
+      assert.equal(await page.evaluate(() => navigator.clipboard.readText()), line);
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    }
+    await page.click('#guide a[href="#install"]');
+    await page.waitForSelector("dialog[open]");
     await page.keyboard.press("Escape");
     await page.click("#play");
     await page.waitForFunction(() => document.querySelector("video").currentTime > 0);
