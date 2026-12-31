@@ -105,6 +105,12 @@
       <section id="faq">
         <h2>Before you delete</h2>
         <details>
+          <summary>Which files did Git ignore?</summary>
+          <p>You’ll see a warning before a move. For filenames, run this command at the worktree root.</p>
+          <p><code>git ls-files --others --ignored --exclude-standard</code></p>
+          <p>In the demo you’ll see <code>cache/note.txt</code>. Even one ignored file blocks Delete, including files in build folders.</p>
+        </details>
+        <details>
           <summary>Does moving a worktree free up space?</summary>
           <p>
             No, you still have the files on disk. Run <code>wb analyze</code> to

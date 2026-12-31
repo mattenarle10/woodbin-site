@@ -8,7 +8,8 @@ Open `index.html` in your browser. You can preview the site without installing d
 
 1. Check the release links and install commands against the [CLI README](https://github.com/mattenarle10/woodbin#install).
 2. Follow the [recording walkthrough](https://github.com/mattenarle10/woodbin/blob/main/docs/DEMO.md) if you replace the terminal capture. Remove the terminal border and check the chapter times in `index.html` before you publish the clip.
-3. Run `node --check site.js`. Test the install dialog, video playback, and recovery links at phone and desktop widths.
+3. Run the Chrome checks below. Open `#install` directly and press Escape. Refresh the page and check that the dialog stays closed.
+4. Check the FAQ against the [disposable worktree example](https://github.com/mattenarle10/woodbin/blob/main/docs/DEMO.md#2-check-the-decisions). The Git command should print `cache/note.txt`.
 
 ## Checks and deployment
 
